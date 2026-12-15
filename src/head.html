@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 泡沫破裂生存力 Dashboard {{VERSION}}｜美股前 20 大 AI 公司</title>
+<style>
+:root{--bg:#0a0e13;--panel:#11171f;--panel2:#161e28;--line:#243041;--text:#e6edf3;--muted:#8b9bb0;--acc:#facc15;--fs:1;
+--blue:#338ced;--track:#1d2733;--good:#0aac23;--warn:#fbb315;--serious:#f18a59;--crit:#eb6263;
+--surface:var(--panel);--surface2:var(--panel2);--text2:var(--muted);--text3:var(--muted)}
+[data-theme="graphite"]{--bg:#18181b;--panel:#222226;--panel2:#2a2a2f;--line:#3a3a42;--text:#f4f4f5;--muted:#a1a1aa;--track:#33333a}
+[data-theme="navy"]{--bg:#0b1628;--panel:#10203a;--panel2:#152a4a;--line:#24406a;--text:#e8f0ff;--muted:#93a8c8;--track:#1d3456}
+[data-theme="black"]{--bg:#000;--panel:#0a0a0a;--panel2:#121212;--line:#262626;--text:#fafafa;--muted:#a3a3a3;--track:#1f1f1f}
+[data-theme="light"]{--bg:#f5f7fa;--panel:#fff;--panel2:#eef2f6;--line:#d5dde7;--text:#111827;--muted:#5b6b80;--acc:#b45309;--blue:#257de0;--track:#e4e9f0;--crit:#dc3c3d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:calc(14px*var(--fs));line-height:1.65}
+a{color:#7dd3fc;text-decoration:none}a:hover{text-decoration:underline}
+[data-theme="light"] a{color:#0369a1}
+.mono{font-family:"JetBrains Mono",Consolas,monospace}
+header{padding:16px 22px 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+h1{margin:0;font-size:calc(20px*var(--fs));letter-spacing:.5px}h1 b{color:var(--acc)}
+h2{margin:0 0 4px;font-size:calc(16px*var(--fs))}h3{margin:0 0 6px;font-size:calc(14px*var(--fs))}
+.sub{color:var(--muted);font-size:calc(13px*var(--fs));margin:4px 0 0}
+.hact{margin-left:auto;align-self:flex-start;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.legend{flex-basis:100%;display:flex;flex-wrap:wrap;gap:14px;font-size:calc(12px*var(--fs));color:var(--muted);align-items:center}
+.hint,.fine{color:var(--muted);font-size:calc(13px*var(--fs))}
+.btn,button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 10px;cursor:pointer;font-family:inherit;font-size:calc(14px*var(--fs));min-height:32px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.btn:hover,button:hover{border-color:var(--acc)}
+button.act{background:var(--acc);border-color:var(--acc);color:#111;font-weight:700}
+[data-theme="light"] button.act{color:#fff}
+select,input[type=search],.search{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 9px;font-family:inherit;font-size:calc(14px*var(--fs));min-height:32px}
+.search{min-width:210px}
+:is(a,button,select,input,summary,[tabindex]):focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+/* 置頂導覽 */
+.tocw{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center}
+.toc{flex:1;min-width:0;padding:6px 10px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;scroll-behavior:smooth;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml,0px),#000 calc(100% - var(--mr,0px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml,0px),#000 calc(100% - var(--mr,0px)),transparent 100%)}
+.toc::-webkit-scrollbar{display:none}
+.toc a{font-size:calc(13px*var(--fs));padding:3px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);text-decoration:none;flex:none;min-height:32px;display:inline-flex;align-items:center}
+.toc a:hover{border-color:var(--acc)}
+.toc a.on{background:var(--acc);border-color:var(--acc);color:#111;font-weight:700}[data-theme="light"] .toc a.on{color:#fff}
+.tocb{flex:none;width:34px;min-height:36px;margin:0 4px;font-size:18px;line-height:1;padding:0}.tocb[disabled]{opacity:.25;cursor:default}
+/* 區塊標題（可收合） */
+.sec{scroll-margin-top:60px;padding:14px 22px 0;font-weight:700;font-size:calc(16px*var(--fs));cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sec small{font-weight:400;color:var(--muted);font-size:calc(13px*var(--fs))}
+.secx{flex:none;width:28px;min-height:28px;padding:0;font-size:14px;line-height:1}
+.sec.closed{padding-bottom:12px;border-bottom:1px solid var(--line);color:var(--muted)}.sec.closed:hover{color:var(--text)}
+.sec.closed .sxp{display:none}
+.sxp{margin-left:auto;display:inline-flex;gap:4px;align-items:center;font-weight:400}.sxp .hint{white-space:nowrap}
+.sxp .btn,.bx .btn{padding:2px 7px;font-size:calc(12px*var(--fs));min-height:26px}
+.bx{display:flex;gap:4px;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--line)}.bx .hint{margin-right:auto}
+.ico{width:1.15em;height:1.15em;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.toc a .ico{stroke:currentColor;margin-right:.35em;opacity:.85}
+.brief{padding:10px 22px 6px}
+.rcard,.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.grid{display:grid;gap:10px}
+.g6{grid-template-columns:repeat(6,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){.g6{grid-template-columns:repeat(3,1fr)}}@media(max-width:900px){.g4,.g6{grid-template-columns:repeat(2,1fr)}}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.kpi{padding:10px 12px}.kpi .lab{color:var(--muted);font-size:calc(13px*var(--fs))}
+.kpi .num{font-size:calc(22px*var(--fs));font-weight:700;color:var(--acc);font-family:Consolas,monospace;line-height:1.3}
+.kpi .note{color:var(--muted);font-size:calc(12px*var(--fs))}
+/* 結論與邏輯 */
+.topl{margin:0;padding-left:20px;line-height:1.9;font-size:calc(15px*var(--fs))}.topl li+li{margin-top:4px}
+ol.logic{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.logic li{counter-increment:s;position:relative;padding:0 0 14px 40px}
+ol.logic li:last-child{padding-bottom:0}
+ol.logic li:before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);font-weight:700;font-size:calc(13px*var(--fs));display:grid;place-items:center}
+ol.logic b{display:block}ol.logic span{color:var(--muted)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:calc(13px*var(--fs))}
+.chain div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 10px}.chain i{color:var(--muted);font-style:normal}
+/* 滑桿卡 */
+.dim{padding:12px 14px}.dim p{margin:4px 0 8px;font-size:calc(13px*var(--fs));color:var(--muted);min-height:calc(84px*var(--fs))}
+.dim .w{font-size:calc(12px*var(--fs));color:var(--muted)}.dim .wv{font-weight:700;color:var(--acc);font-family:Consolas,monospace;font-size:calc(15px*var(--fs))}
+.dim input{width:100%;accent-color:var(--acc)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.presets,.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* 型態標記（狀態色＋圖示＋文字） */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:calc(12.5px*var(--fs));white-space:nowrap;color:var(--text)}
+.chip s{text-decoration:none;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:5px;font-size:11px;color:#fff;font-weight:700}
+.t1 s{background:var(--good)}.t2 s{background:var(--warn);color:#191919}.t3 s{background:var(--serious);color:#191919}.t4 s{background:var(--crit)}
+/* 排名＋右側明細 */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
+@media(max-width:1100px){.wrap{grid-template-columns:1fr}}
+aside#detail{position:sticky;top:56px;max-height:calc(100vh - 70px);overflow:auto}
+@media(max-width:1100px){aside#detail{position:static;max-height:none}}
+.rank{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:26px 190px 1fr 120px;gap:10px;align-items:center;padding:3px 6px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.row:hover{background:var(--panel2)}.row.on{background:var(--panel2);border-color:var(--acc)}
+.row .n{color:var(--muted);font-size:calc(12.5px*var(--fs));text-align:right;font-variant-numeric:tabular-nums}
+.row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .nm b{font-size:calc(14px*var(--fs))}.row .nm small{color:var(--muted);margin-left:6px;font-size:calc(12px*var(--fs))}
+.bar{position:relative;height:16px;background:var(--track);border-radius:4px}
+.bar u{position:absolute;left:0;top:0;bottom:0;background:var(--blue);border-radius:0 4px 4px 0;text-decoration:none;transition:width .35s}
+.bar em{position:absolute;top:-3px;font-style:normal;font-size:calc(12.5px*var(--fs));font-weight:700;padding-left:6px;font-variant-numeric:tabular-nums;transition:left .35s;white-space:nowrap}
+@media(max-width:760px){.row{grid-template-columns:22px 70px 1fr}.row .tier,.row .nm small{display:none}}
+#detail h3{font-size:calc(18px*var(--fs));margin-bottom:2px;color:var(--acc)}
+#detail .toolbar{display:block}#detail .toolbar>div:last-child{text-align:left!important;margin-top:6px}
+#detail .two{display:block;margin-top:10px}
+#detail ul{margin:6px 0 0;padding-left:19px}#detail li{margin:5px 0}
+#detail .lbl{font-size:calc(12px*var(--fs));color:var(--muted);font-weight:600;letter-spacing:.04em;margin-top:12px}
+.drow{display:grid;grid-template-columns:104px 1fr 30px;gap:8px;align-items:center;font-size:calc(13px*var(--fs));margin:6px 0}
+.drow .bar{height:10px}.drow .bar u{border-radius:0 3px 3px 0}.drow span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+sup a{font-size:calc(11px*var(--fs));margin-left:1px}
+/* 表格 */
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:calc(14px*var(--fs));min-width:1040px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}
+th{background:var(--panel2);font-weight:600;white-space:nowrap;position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover td,tbody tr.on td{background:var(--panel2)}
+.cell{display:grid;gap:3px;min-width:54px}.cell b{font-weight:600;font-variant-numeric:tabular-nums}
+.cell i{display:block;height:4px;border-radius:2px;background:var(--track);position:relative;overflow:hidden}
+.cell i:after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--blue);border-radius:2px}
+.imp{font-size:calc(12.5px*var(--fs));color:var(--muted)}.up{color:var(--muted)}
+.ctl{font-size:calc(11px*var(--fs));font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap;vertical-align:1px}
+.ctlrow .bar u{background:repeating-linear-gradient(135deg,var(--blue) 0 5px,color-mix(in srgb,var(--blue) 45%,transparent) 5px 9px)}
+label.tg{display:inline-flex;gap:6px;align-items:center;cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:0 10px;min-height:32px;font-size:calc(14px*var(--fs))}
+label.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.est{font-size:calc(11px*var(--fs));color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+/* 圖 */
+.sc svg{display:block;width:100%;height:auto}.sc text{font-family:inherit;fill:var(--text)}.sc .ax{fill:var(--muted);font-size:12px}.sc .q{fill:var(--muted);font-size:12.5px}.sc .pt{cursor:pointer}
+.cx{display:grid;grid-template-columns:150px 1fr 350px;gap:10px;align-items:center;margin:7px 0}
+.cx .bar{height:14px}.cx small{color:var(--muted);font-size:calc(12px*var(--fs))}
+@media(max-width:760px){.cx{grid-template-columns:70px 1fr}.cx small{grid-column:1/-1}}
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:900px){.tiers{grid-template-columns:repeat(2,1fr)}}
+.tiers ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}.tiers .names{font-weight:700;margin-top:8px;font-size:calc(14.5px*var(--fs))}
+.src{columns:2;column-gap:28px;font-size:calc(12.5px*var(--fs));color:var(--muted);padding-left:22px;margin:0}
+@media(max-width:860px){.src{columns:1}}.src li{break-inside:avoid;margin-bottom:4px}.src a{word-break:break-all}
+footer{padding:16px 22px 30px;color:var(--muted);font-size:calc(12px*var(--fs));line-height:1.7;border-top:1px solid var(--line);margin-top:16px}
+#tip{position:fixed;pointer-events:none;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:calc(12.5px*var(--fs));line-height:1.5;padding:7px 10px;border-radius:8px;max-width:290px;opacity:0;transition:opacity .12s;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+/* 顯示設定 */
+.pref{position:relative;display:inline-block}
+.prefp{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:96;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:280px;box-shadow:0 8px 24px rgba(0,0,0,.35);text-align:left;font-weight:400}
+.prefp.on{display:block}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;white-space:nowrap}
+.prow .lbl{color:var(--muted)}.prow input[type=color]{width:40px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+.fsval{display:inline-block;min-width:48px;text-align:center;font-family:Consolas,monospace}
+@media(max-width:640px){.prefp{position:fixed;left:12px;right:12px;top:auto;bottom:12px}}
+body #toTop{transform:translateY(max(64px,var(--ty,70vh)))}
+@media(hover:none){body #toTop{transform:none;top:auto;bottom:24px}}
+@media(pointer:coarse){button,select,.btn,.toc a{min-height:44px}}
+@media print{
+ @page{margin:12mm}
+ :root,[data-theme],body{--bg:#fff!important;--panel:#fff!important;--panel2:#f3f4f6!important;--line:#cbd5e1!important;--text:#111827!important;--muted:#475569!important;--acc:#b45309!important;--track:#e4e9f0!important}
+ .tocw,.hact,.sxp,.bx,.secx,.pref,#tip{display:none!important}
+ .secbody[hidden]{display:block!important;content-visibility:visible!important}
+ .wrap{display:block}aside#detail{position:static;max-height:none;margin-top:10px}
+ .rcard,.card,tr,svg{break-inside:avoid}.sec{break-after:avoid;cursor:auto}
+}
+.est.rng{background:transparent;border:1px solid var(--line);color:var(--muted)}
+
+/* 情境列 */
+.scnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.scnrow .search{flex:1 1 200px;min-width:0}
+.scv{display:inline-flex}.scv button:first-child{border-radius:6px 0 0 6px}.scv button:last-child{border-radius:0 6px 6px 0;border-left:0;padding:5px 8px}
+a.xl{font-weight:600}.dclose{display:none}#dback{display:none}#scnT tbody tr.on{box-shadow:inset 3px 0 0 var(--acc)}#scnT th:first-child{width:32%}#scnT th:nth-child(2){width:24%}
+/* 手機版 */
+@media(max-width:760px){
+ html,body{font-size:calc(15px*var(--fs))}
+ header{padding:12px 14px 8px;display:block}h1{font-size:calc(18px*var(--fs));line-height:1.35}.sub{font-size:calc(12.5px*var(--fs))}
+ .hact{margin:10px 0 0;justify-content:flex-start;gap:6px}.hact .btn,.hact label.tg{flex:1 1 calc(50% - 6px);min-height:40px}
+ .legend{margin-top:8px;gap:8px 12px}
+ .sec{padding:14px 14px 0;scroll-margin-top:52px}.sec small{flex-basis:100%}.brief{padding:10px 14px 6px}
+ .sxp{flex-basis:100%;margin-left:0;overflow-x:auto;padding-bottom:2px}.sxp .hint{display:none}
+ .rcard,.card{padding:12px}.btn,button{min-height:40px}.sxp .btn,.bx .btn{min-height:34px;padding:2px 10px}
+ .kpis{grid-template-columns:1fr 1fr!important}.kpi .num{font-size:calc(19px*var(--fs))}
+ .g4,.g6,.tiers{grid-template-columns:1fr}.dim p{min-height:0!important}.dim input{height:32px}
+ .toolbar{align-items:stretch}.presets button,.filters button{flex:1 1 auto}.search{min-width:0;width:100%}
+ .row,#histR .row{grid-template-columns:22px minmax(0,1fr) auto!important;gap:2px 8px;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:0}
+ .row .nm{grid-column:2}.row .nm small{display:inline}.row .tier,.row>.chip{display:inline-flex;grid-column:3;grid-row:1}
+ .row .bar{grid-column:2/-1;grid-row:2;margin:4px 46px 2px 0}.row>.imp{grid-column:2/-1;text-align:left!important}
+ .tblwrap{overflow:visible}table{min-width:0!important;font-size:calc(14px*var(--fs))}
+ thead{position:absolute;left:-9999px}tbody tr{display:block;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 0 10px;background:var(--panel)}
+ tbody td{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:8px;border:0;border-bottom:1px dashed var(--line);padding:6px 0;text-align:left!important;white-space:normal!important}
+ tbody td:last-child{border-bottom:0}tbody td:before{content:attr(data-th);color:var(--muted);font-size:calc(12.5px*var(--fs))}
+ tbody td>*{grid-column:2}tbody td:first-child{grid-template-columns:1fr;font-size:calc(16px*var(--fs))}tbody td:first-child:before{display:none}tbody td:first-child>*{grid-column:1}
+ tbody td .imp{display:block}tbody td .est,tbody td .ctl{justify-self:start;margin-left:0}.hact label.tg{flex-basis:100%}.cell{min-width:0!important}
+ .sc{overflow-x:auto;-webkit-overflow-scrolling:touch}.sc svg{min-width:760px}.sc:before{content:"← 左右滑動看完整圖 →";display:block;color:var(--muted);font-size:calc(12px*var(--fs));margin-bottom:4px}
+ .drow{grid-template-columns:92px 1fr 28px}.chain{font-size:calc(12.5px*var(--fs))}.topl{padding-left:18px;font-size:calc(15px*var(--fs))}
+ aside#detail{position:fixed!important;left:0;right:0;bottom:0;top:auto;max-height:82vh!important;z-index:90;border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .25s;box-shadow:0 -10px 30px rgba(0,0,0,.5);overflow:auto;padding-bottom:28px;visibility:hidden}
+ body.dopen aside#detail{transform:none;visibility:visible}body.dopen #dback{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:85}
+ .dclose{display:inline-flex;position:sticky;top:0;float:right;z-index:2;background:var(--acc);border-color:var(--acc);color:#111;font-weight:700}
+ footer{padding:14px 14px 80px}.scnrow button,.scnrow .btn{flex:1 1 calc(50% - 8px)}
+ #tip{display:none}#warnK{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.dopen #toTop{display:none}
+ .dclose{margin:0 0 8px 8px}
+}
+@media(max-width:340px){.kpis{grid-template-columns:1fr!important}.hact .btn,.hact label.tg{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){aside#detail,.bar u,.bar em{transition:none!important}}
+.pvf{margin:4px 0 10px;padding-left:19px;color:var(--muted)}.pvf li{margin:3px 0}
+.vrc{display:grid;gap:3px;justify-items:end;min-width:92px}.rb.sm{height:8px;min-width:84px;width:84px;display:block}.rb.sm s{width:8px;height:8px;margin:-4px 0 0 -4px}.vrb .rb{display:block;min-width:0}.vrh{display:flex;align-items:baseline;gap:4px;margin-bottom:6px}.vrh b{font-size:calc(26px*var(--fs));font-variant-numeric:tabular-nums}.vrh span{color:var(--muted)}.vrl{display:flex;justify-content:space-between;font-size:calc(11px*var(--fs));color:var(--muted);margin-top:3px}.tks{display:flex;flex-wrap:wrap}.tk{display:inline-flex;align-items:baseline;gap:4px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin:2px 4px 2px 0;cursor:pointer;font-weight:600}.tk small{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}.tk.on{border-color:var(--acc)}.tk:hover{background:var(--hover,rgba(128,128,128,.12))}
+.rb{position:relative;height:14px;background:var(--track);border-radius:4px;min-width:220px}.rb u{position:absolute;top:0;bottom:0;background:var(--blue);border-radius:3px;opacity:.75}.rb em{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--text);margin-left:-1px}.rb s{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--acc);border:2px solid var(--panel)}
+</style>
+</head>
+<body>
+<header>
+<div><h1><b>AI 泡沫破裂生存力</b>・美股前 20 大 AI 公司壓力測試 Dashboard</h1>
+<div class="sub">市值基準日 {{MKT_DATE}} 收盤{{MKT_NOTE}}｜財報基準：最近四季合計（多為截至 2026 Q3）｜範圍：美國掛牌（含 ADR）AI 價值鏈公司｜{{VERSION}}・製作日 {{BUILD_DATE}}｜<span id="mktAsof"></span>{{PENDING}}每個數字均附資訊來源</div></div>
+<div class="hact"><label class="tg" title="在排名、矩陣與表格中顯示四家軟體公司作為對照"><input type="checkbox" id="ctlChk" checked> 顯示軟體對照組</label><label class="tg" title="在排名、矩陣與表格中顯示六家台股供應鏈公司作為對照"><input type="checkbox" id="twChk" checked> 顯示台股供應鏈</label><button class="btn" id="secAll" type="button">全部收合</button><a class="btn" id="mlink" href="https://claude.ai/artifact/DeibZndSahWJvwusFcu2z1" target="_blank" rel="noopener" title="手機專用版（獨立網址）" style="text-decoration:none">手機版 ↗</a><button class="btn" id="xAllX" type="button" title="所有表格匯出成一個多工作表 Excel">⬇ 全部 Excel</button><button class="btn" id="xAllJ" type="button">⬇ 全部 JSON</button><button class="btn" type="button" onclick="window.print()">列印／PDF</button><span class="pref"><button class="btn" id="prefBtn" type="button" aria-haspopup="true" aria-expanded="false" title="背景與字體大小">⚙ 顯示設定</button><div class="prefp" id="prefPanel"><div class="prow"><span class="lbl">背景</span><select id="themeSel"><option value="">深夜（預設）</option><option value="graphite">石墨灰</option><option value="navy">深海藍</option><option value="black">純黑</option><option value="light">淺色</option></select></div><div class="prow"><span class="lbl">自訂背景色</span><input type="color" id="bgPick" value="#0a0e13" title="自訂背景色"></div><div class="prow"><span class="lbl">字體大小</span><span><button class="btn" id="fsDown" type="button" aria-label="縮小字體">A−</button><span class="fsval" id="fsVal">100%</span><button class="btn" id="fsUp" type="button" aria-label="放大字體">A＋</button></span></div><div class="prow"><span class="hint">記在這台瀏覽器，與族譜 Dashboard 共用</span><button class="btn" id="prefReset" type="button">還原預設</button></div></div></span></div>
+<div class="legend"><span>生存型態：</span><span id="legend"></span><span>｜<span class="ctl" style="margin-left:0">對照</span> ＝軟體對照組、<span class="ctl" style="margin-left:0">台股</span> ＝台股供應鏈對照組（斜紋長條、空心標記），都不計入前 20 大的統計｜標「估」＝假設值，非公司揭露</span></div>
+</header>
+<nav class="toc" id="toc"></nav>
+
+<div class="sec" id="s-warn">預警指標 <small>15 項領先訊號的燈號；標「即時」者隨情境重算</small></div>
+<div class="brief"><div class="kpis" id="warnK" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px"></div>
+<div class="rcard"><div class="tblwrap" id="warnT"></div>
+<div class="hint" style="margin-top:10px"><b>怎麼讀：</b>「族譜」的 8 項取自你的跨實體總網路圖，是 2026-12-04 擷取的快照，看的是信用與合約結構；「本表」的 7 項看的是現金流、估值與市場反應。<b>限制：</b>本表 7 項的門檻是我設定的，沒有歷史校準；紅燈多代表條件脆弱，不代表泡沫何時破裂。除了標「即時」的兩項，其餘數值不會自動更新。</div></div></div>
+
+<div class="sec" id="s-top">本期結論</div>
+<div class="brief"><div class="rcard"><ol class="topl">
+<li><b>「公司活下來」與「股價撐得住」是兩件事。</b>2000 年網路泡沫後 Cisco、Amazon 都活著，但股價從高點分別跌掉約九成；真正倒下的是 WorldCom、Global Crossing 這類舉債蓋基礎建設、背著剛性合約的公司。</li>
+<li><b>核心穩固（本業幾乎不靠 AI 支出）：</b>Apple、Microsoft、Alphabet、Meta、Cisco、Amazon。泡沫破裂對它們是「砍掉資本支出、自由現金流反而回升」的故事。</li>
+<li><b>必定存活、但獲利或估值會重挫：</b>NVIDIA、台積電、ASML、Broadcom、AMD、Micron、Applied Materials、Lam Research、Palantir、Tesla。</li>
+<li><b>條件式生存：</b>SpaceX、Anthropic、Intel；存續取決於資本市場是否續開、或合約能否重議。<b>最脆弱：</b>Oracle，負債最重、自由現金流為負、訂單過半押在單一客戶。</li>
+<li><b>估值風險給出不同的排序：</b>最穩的公司不等於最安全的股票。預設情境下 Apple 韌性第一，但倍數偏高、隱含跌幅超過五成；Micron 營業利益預估掉一半以上，股價卻已先反映。Tesla、SpaceX、Palantir、AMD、Anthropic 的估值風險最高。</li>
+<li><b>第二輪與倍數調整：</b>加計客戶違約、需求外溢與資金壓力後，承諾多、負債高、客戶集中的公司跌幅再擴大；品質調整讓高黏著、高地位的公司保有較高的谷底倍數。2002 年谷底時 Microsoft 的預估本益比約 22 倍，Cisco 約 15 倍。</li>
+<li><b>2000 年回測：</b>用同一套六構面評當年 20 家代表公司，破產者平均分數明顯低於存活者；但存活者的股價仍跌六成到九成九。模型對「會不會倒」有區分力，對「跌多少」則沒有，所以需要第二個分數。</li>
+<li><b>軟體對照組的啟示：</b>SAP、IBM、Palo Alto Networks、CrowdStrike 的營收幾乎不靠 AI 支出，平均韌性明顯高於 AI 前 20 大；但兩家資安股的 GAAP 營業利益接近零、本益比上百倍，估值風險與 AI 高估值股同級。高估值風險不是 AI 供應鏈才有。</li>
+</ol><div class="hint" style="margin-top:6px">細節見 <a href="#s-group">群組比較</a>、<a href="#s-hist">歷史回測</a>、<a href="#s-rank">韌性排名</a>、<a href="#s-stress">壓力測試結果</a>、<a href="#s-dual">雙分數矩陣</a>。非投資建議。</div></div></div>
+
+<div class="sec" id="s-kpi">關鍵指標</div>
+<div class="brief"><div class="kpis" id="kpis"></div></div>
+
+<div class="sec" id="s-logic">推論邏輯 <small>先定義情境與「生存」，再沿資金鏈找出誰先受傷，最後才評分</small></div>
+<div class="brief"><div class="rcard"><ol class="logic">
+<li><b>定義「泡沫破裂」情境</b><span>假設 2 年內全球 AI 資本支出較高峰下修 40–60%；AI 相關債券與私募信貸市場關閉；前沿模型實驗室營收成長停滯，被迫重議算力合約；記憶體與 GPU 由缺貨轉為供過於求。這是壓力情境，不是預測。</span></li>
+<li><b>定義「生存」的三個層次</b><span>① 法人存續：不破產、不被迫重整。② 本業存續：核心事業仍賺錢，不需靠外部輸血。③ 股東存續：股價不出現永久性的毀滅。韌性分數評的是 ①②；③ 由估值風險分數衡量。</span></li>
+<li><b>沿資金鏈找出受傷順序</b><span>離「外部融資」越近、合約越剛性者越先出事；離「終端消費者與企業的經常性付費」越近者越安全。</span>
+<div class="chain"><div>債市／股權融資</div><i>→</i><div>模型實驗室、新雲、舉債蓋機房者</div><i>→</i><div>雲端巨頭資本支出</div><i>→</i><div>GPU／ASIC／記憶體</div><i>→</i><div>晶圓代工</div><i>→</i><div>半導體設備</div></div></li>
+<li><b>六個構面評分（各 0–10 分，可調權重）</b><span>分數越高越抗跌，是依公開財報所做的分析判斷，不是精算模型。生存型態為獨立判定，不隨權重改變：分數回答「相對多抗跌」，型態回答「會以什麼方式活下來」。</span></li>
+<li><b>歷史對照校準</b><span>2000–2002 年：淨現金＋本業現金流的公司多數存活（Cisco、Microsoft、Intel；當時仍虧損的 Amazon 靠泡沫前募到的資金驚險過關）；高槓桿＋剛性承諾＋客戶同樣缺錢的公司倒閉。因此「資產負債表」與「承諾彈性」兩項合計給 40% 權重。</span></li>
+<li><b>量化壓力測試與估值風險（第二個分數）</b><span>依各公司 AI 營收曝險推算營收與營業利益的變動，再以「壓力後獲利 × 谷底倍數」反推隱含市值。估值風險分數＝隱含跌幅每 10% 計 1 分。韌性回答「公司會不會活下來」，估值風險回答「股東要付出多少代價」。</span></li>
+</ol></div></div>
+
+<div class="sec" id="s-scn">情境：內建、儲存與分享 <small>九個內建情境的設定、依據與結果比較</small></div>
+<div class="brief"><div class="rcard"><div class="hint" id="scnNow" style="margin-bottom:10px"></div><div class="tblwrap" id="scnT"></div><div class="hint" id="scnN" style="margin:8px 0 14px"></div><div class="lbl">我的情境</div>
+<div class="scnrow"><input class="search" id="scnName" placeholder="情境名稱（可留空）" maxlength="30" aria-label="情境名稱"><button id="scnSave" type="button" class="act">儲存目前情境</button><button id="scnLink" type="button">複製分享連結</button><button id="scnExp" type="button">匯出 JSON</button><label class="btn" tabindex="0">匯入 JSON<input type="file" id="scnImp" accept=".json,application/json" hidden></label></div>
+<div class="presets" id="scnList"></div><div class="hint" id="scnMsg" aria-live="polite" style="min-height:1.6em;margin-top:6px"></div>
+<div class="hint">儲存的情境只存在這個瀏覽器（最多 20 組），換裝置請用匯出與匯入。分享連結把情境寫在網址的 # 後面，對方開啟就會套用並打開同一家公司的明細；檔案要先放到網站上，連結才能給別人用。</div></div></div>
+
+<div class="sec" id="s-weight">評分構面與權重 <small>選一個情境，或自行拖動滑桿</small></div>
+<div class="brief"><div class="toolbar"><span class="hint">排名、定位圖與雙分數矩陣即時重算</span><div class="presets" id="presets"></div></div><div class="grid g6" id="dims"></div>
+<div class="rcard" style="margin-top:12px"><div class="lbl" style="margin-bottom:6px">公式分數對照：人工評分有多主觀</div><label class="tg" style="display:inline-flex;margin-bottom:8px"><input type="checkbox" id="fsChk"> 整份 Dashboard 改用公式分數（前三個構面，以及有資料的客戶分散度；其餘仍是人工分數）</label><div class="tblwrap" id="fsT"></div><div class="hint" style="margin-top:8px" id="fsN"></div></div></div>
+
+<div class="sec" id="s-rank">抗泡沫韌性排名 <small>加權總分（滿分 10）；點任一列，右側顯示推論與來源</small></div>
+<div class="brief"><div class="wrap"><div class="rcard"><div class="rank" id="rank"></div></div><aside class="rcard" id="detail"></aside></div></div>
+
+<div class="sec" id="s-pos">定位矩陣：本業底氣 × 財務餘裕 <small>兩軸不受權重影響</small></div>
+<div class="brief"><div class="rcard"><div class="hint" style="margin-bottom:6px">橫軸是「非 AI 現金流」分數；縱軸是「資產負債表」與「承諾彈性」的平均。點任一公司看細節。</div><div id="scatter" class="sc"></div></div></div>
+
+<div class="sec" id="s-param">壓力測試情境參數 <small>調整十個假設，下方三個區塊即時重算</small></div>
+<div class="brief"><div class="toolbar"><span class="hint">影響：壓力測試結果、雙分數矩陣、資本支出壓力</span><button id="spreset" type="button">還原預設情境</button></div><div class="grid g4" id="sps"></div>
+<div class="rcard" style="margin-top:12px"><div class="lbl" style="margin-bottom:6px">總體與對手方疊加（不存入情境）</div><div class="presets" id="macCtl" style="margin-bottom:8px"></div><div class="hint" id="macN"></div></div></div>
+
+<div class="sec" id="s-stress">壓力測試結果 <small>營收、營業利益、隱含市值與估值風險分數</small></div>
+<div class="brief"><div class="rcard"><div class="hint" style="margin-bottom:10px"><b>第一輪：</b>營收變動 ＝ −（AI 曝險 × 對應跌幅 ＋ 非 AI 占比 × 非 AI 跌幅）；記憶體與設備四家改用歷史循環的營收跌幅。營業利益變動 ＝ 營收減少額 × 減量利潤率 ×（1 ＋ 成本僵固度 × 2 ×（10 − 承諾彈性）÷ 10），上限 1.1；歷史循環校準的四家不加計。壓力後企業價值 ＝ 壓力後稅後營業利益 × 谷底倍數（依品質調整，且不高於現行倍數的 75%；獲利跌幅越大這個上限越寬，跌五成以上就不設上限）；隱含市值 ＝ 企業價值 ＋ 淨現金。<br><b>第二輪（強度 s，預設 50%）：</b>（1）客戶集中：AI 營收跌幅 ×（1 ＋ 0.5 × s ×（10 − 客戶分散度）÷ 10）；（2）需求外溢：非 AI 跌幅 ×（1 ＋ 2 × s ×（10 − 需求黏著度）÷ 10）；（3）資金壓力：隱含市值再折減 0.4 × s ×（10 − 承諾彈性）÷ 10 ×（10 − 資產負債表）÷ 10。歷史循環校準的四家只套用第（3）項，因為歷史跌幅已含前兩項。</div>
+<div class="tblwrap"><table id="stbl"><thead></thead><tbody></tbody></table></div>
+<div class="hint" style="margin-top:10px"><b>獲利口徑（統一規則）：</b>營業利益一律採公司依 GAAP 或 IFRS 申報的數字，已扣除股權獎酬與無形資產攤銷，不採用公司自訂的調整後數字；營收與營業利益用最近四季合計；稅率一律 17%。只有兩種例外，都標在各列：（1）單筆超過最近四季營業利益一成的法律和解予以排除，目前只有 Meta 的 $9.89B；（2）公司不揭露營業利益時改用「稅前淨利＋利息費用」，目前只有 IBM。非美元公司換算成美元：台積電用各季美元營收乘以公司公布的營業利益率，SAP 以 1 歐元兌 1.124 美元換算。仍含估算的有三家：ASML 的營業利益、Anthropic 缺 2025 Q4 營業損益、IBM 的最近四季稅前淨利是推算值。<br>
+<b>AI 曝險：</b>核心 20 家都改成有來源的數字或區間。標「區間」的 11 家，下限與上限各有出處，基準值取中點，並在「隱含市值變動」欄列出曝險取下限與上限時的結果。中點是我的處理方式，不是公司數字；區間很寬的公司（Amazon、Applied Materials、台積電）請以區間為準。標「未揭露」的 Apple 與 Meta 沒有可歸屬的 AI 營收，以 0 計，這會低估 AI 對它們本業的間接影響。Tesla 的上限用了每月 $99 的假設價格。對照組四家也已改成有來源的數字：Palo Alto Networks 與 CrowdStrike 用 AI 安全產品的年化經常性營收（各約 1%–2%），IBM 用區間，SAP 沒有單獨的 AI 營收，以 0 計。全表不再有標「估」的曝險。<br>
+<b>淨現金：</b>現金與短期投資減有息負債，滑鼠移到數字上可看組成與日期。多數公司的短期投資與短期借款取自不同季別，Apple 的有價證券、Alphabet 與 Amazon 的短期投資用的是 2025 年底數字，屬概算；Anthropic 是 6 月底現金加 IPO 募資額；ASML 用的是 2025 Q3 的淨現金。租賃負債除 Oracle 外未計入。<br>
+<b>其他假設：</b>谷底倍數的品質係數（0.30 ＋ 0.085 × 三項分數平均，限制在 0.5–1.2）是用 2002 年四家公司的谷底本益比配出來的，樣本很小。第二輪效應三條管道的係數（0.5、2、0.4）是我設定的，沒有歷史校準，請把它當成敏感度工具。Micron 一年內營收成長為 3.5 倍，這次若反轉，跌幅可能超過歷史最嚴重的一次。歷史循環用的是稅前淨利與年度資料，ASML 為美元換算值。非循環公司的減量利潤率仍是假設。<br><b>台股供應鏈對照組（六家）：</b>營收與營業利益是最近四季合計，取自財報彙整網站的各季數字；鴻海、廣達、日月光、智邦的 2026 Q3 該網站尚未更新，改用法說會公布的數字補上。淨現金＝現金與短期投資減負債（含租賃），日月光用公司公布的有息負債（不含租賃），智邦是 6 月底數字。新台幣一律以 33 元兌 1 美元換算。減量利潤率用第三季毛利率。<b>市值：</b>日月光與台達電用 2026/12/4 收盤價，鴻海、廣達、智邦、台光電用 12/3 收盤價（製作時查了兩次，12/4 的收盤價都還沒更新），市值取自報價網站。<b>稅率與倍數：</b>台股六家用台灣的營利事業所得稅率 20%，美股用 17%；本益比欄改列「市值 ÷ 最近四季稅後營業利益」，和模型用的口徑一致，不再用舊股價換算。<b>減量利潤率：</b>鴻海 2022→2023 年的實際值是 1.6%（營收少 7%、營業利益只少 4%），遠低於毛利率 6%；但那是一次溫和的下滑，所以取兩者的中點 3.8%，不直接用 1.6%。智邦在可取得的 2021–2025 年資料裡營收沒有下滑過，沒有歷史可用，仍以毛利率 17.6% 代入。其餘四家仍用毛利率。<b>營運資金：</b>應收帳款、存貨、現金與短期借款取自財報彙整網站，日月光與智邦是 6 月底數字，其餘是 9 月底。<b>沒有做到的：</b>（1）智邦的客戶別營收占比查不到公開數字，AI 曝險仍用產品別的區間；（2）智邦 9 月底的現金與借款查不到，只查到流動資產與流動負債的總數，淨現金仍用 6 月底；（3）鴻海的月營收公告只有各類產品的增減方向，沒有數字，下限是用出貨成長率推算的。<b>仍不可比的地方：</b>日月光的負債不含租賃。六構面分數是我的判斷，其中資產負債表分數已對照「淨負債 ÷ 營業利益」，日月光由 4 分下修到 3 分；鴻海、廣達、智邦不加計成本僵固度也是我的判斷。</div></div></div>
+
+<div class="sec" id="s-sens">參數敏感度與結論穩定度 <small>哪些參數真的決定結論，哪些公司的結論不受參數影響</small></div>
+<div class="brief"><div class="rcard"><div class="lbl" style="margin-bottom:6px">十個參數的敏感度排名</div><div class="tblwrap" id="sensT"></div><div class="hint" style="margin-top:8px" id="sensN"></div>
+<div class="lbl" style="margin:18px 0 6px">各公司結論的穩定度</div><div class="tblwrap" id="robT"></div><div class="hint" style="margin-top:8px" id="robN"></div>
+<div class="presets" id="rhoCtl" style="margin:14px 0 0"></div><div class="lbl" style="margin:18px 0 6px">參數相關性的依據</div><div class="tblwrap" id="rhoT"></div><div class="hint" style="margin-top:8px" id="rhoN"></div><div class="lbl" style="margin:18px 0 6px">參數分布的依據</div><div class="tblwrap" id="distT"></div><div class="hint" style="margin-top:8px" id="distN"></div>
+<div class="hint" style="margin-top:6px"><b>限制：</b>三角分布的三個點只來自三到七個歷史事件，樣本很少；五個沒有歷史依據的參數仍是均勻取樣；參數之間假設互相獨立，實際上嚴重的情境裡它們會一起變壞，所以範圍可能偏窄。這裡只變動 10 個壓力參數，沒有變動六構面分數、AI 曝險區間與財務數字，所以「穩定」只代表不受參數影響，不代表資料沒有誤差。</div></div></div>
+
+<div class="sec" id="s-dual">雙分數矩陣：存續韌性 × 估值風險</div>
+<div class="brief"><div class="rcard"><div class="hint" style="margin-bottom:6px">橫軸是加權韌性總分（公司活不活得下來）；縱軸是估值風險分數（股價要跌多少才回到谷底倍數，每 10% 計 1 分）。</div><label class="tg" style="display:inline-flex;margin-top:6px"><input type="checkbox" id="rngChk" checked> 顯示每家公司的參數範圍（直線：300 組參數下估值風險的第 10–90 百分位）</label></div><div id="scatter2" class="sc"></div>
+<div class="lbl" style="margin:18px 0 6px">合併判讀：目前分數 × 結論穩定度</div><div class="tblwrap" id="vrMx"></div><div class="hint" style="margin-top:8px" id="vrMxN"></div></div></div>
+
+<div class="sec" id="s-group">群組比較：AI 前 20 大 × 軟體對照組 <small>隨權重與情境參數即時重算</small></div>
+<div class="brief"><div class="rcard"><div class="hint" style="margin-bottom:10px">對照組的用途：檢驗「風險來自 AI 曝險」還是「來自高估值本身」。四家都是營收與 AI 資本支出關聯很低的大型軟體公司，市值排在前 20 大 AI 公司之後。</div>
+<div class="tblwrap"><table id="grp" style="min-width:980px"></table></div><div class="hint" style="margin-top:10px" id="grpnote"></div>
+<div class="hint" style="margin-top:6px">對照組選取：12/03 市值前 60 大中屬於企業軟體與資安、且不在 AI 前 20 大名單的四家。SAP 以 €1＝$1.124 換算並採非 IFRS 營業利益；IBM 不揭露營業利益，以 GAAP 稅前淨利代替；兩家資安公司採 GAAP 營業利益（含股份薪酬與收購攤銷），因此獲利法倍數極高或改用營收法。</div></div></div>
+
+<div class="sec" id="s-hist">歷史回測：2000 年網路泡沫 <small>用同一套六構面與目前權重，評 20 家當年的代表公司</small></div>
+<div class="brief"><div class="kpis" id="histK" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:10px"></div>
+<div class="rcard"><div class="hint" style="margin-bottom:10px">評分時點為 2000 年初高點。結果分三級：營收自高點到谷底跌幅小於 30% 且未重整、營收跌幅 30% 以上或大規模重整、破產或清算。拖動上方權重滑桿，這裡的分數與統計會一起變。滑鼠移到列上可看說明。</div>
+<div class="rank" id="histR"></div><div class="hint" style="margin-top:10px" id="histN"></div>
+<div class="lbl" style="margin-top:18px">評分邏輯檢驗：哪些構面真的有鑑別力</div><div class="tblwrap" id="valT"></div><div class="hint" style="margin-top:8px" id="valN"></div>
+<div class="lbl" style="margin-top:18px">樣本外檢驗：2022 年科技股修正</div><div class="tblwrap" id="y22T"></div><div class="hint" style="margin-top:8px" id="y22N"></div>
+<div class="lbl" style="margin-top:18px">獲利段檢驗：2022 年的營收變動能不能推出獲利與市值</div><div class="tblwrap" id="e22T"></div><div class="hint" style="margin-top:8px" id="e22N"></div>
+<div class="lbl" style="margin-top:18px">成本僵固度校準：營收下滑時，獲利實際少了多少</div><div class="tblwrap" id="rigT"></div><div class="hint" style="margin-top:8px" id="rigN"></div>
+<div class="hint" style="margin-top:6px"><b>限制：</b>這裡代入的是「實際」營收變動，檢驗的是模型後兩步；第一步「營收會掉多少」需要事前定義曝險，我沒有檢驗。原本想用各公司的分部營收來做，但查到的分部資料加總後比公司總營收還大，明顯有誤，所以沒有採用。<b>資料來源已統一：</b>25 家的 2021 與 2022 年營收、獲利、年底市值與本益比全部取自同一個網站，口徑是曆年（各年年底的最近四季合計），所以 Apple 與 Microsoft 不必再自行加總。代價是該網站的獲利是稅前淨利，不是營業利益，會混入投資損益：Intel 的稅前淨利少 63%，營業利益則少 82%；Alphabet 2022 年的跌幅也因投資評價損失而放大。仍有兩處不一致：NVIDIA 在該網站是會計年度（1 月底結束），Tesla 的獲利該網站標示為息前稅前獲利。毛利率（只用來當減量利潤率）取自另一個財報網站的年度數字，Apple 與 Microsoft 用的是 FY2022；v26 新增的 15 家中有 9 家查不到 FY2021 毛利率，也用 FY2022。IBM 在該網站的 2021 年營收是 $43.9B，與實際不符，所以沒有納入。新算法的 1.5 倍是用承諾彈性 5 分代入。</div>
+<div class="lbl" style="margin-top:18px">根據回測做的修正</div><ul class="pvf" style="color:var(--text)"><li><b>新增「成本僵固度」：</b>Intel 2022 年營收少 20%，稅前淨利少 63%、營業利益少 82%，實際減量利潤率遠高於毛利率。模型現在把減量利潤率依承諾彈性放大，預設強度 50%。這個強度當時只有兩個參考點；v26 用 7 個營收下滑的公司年度校準，中位數約 43%，與預設接近（見上方校準表）。它讓 NVIDIA 的估值風險由 7.1 升到 9.3，是這一版影響最大的改動，可用滑桿調回 0%。</li><li><b>新增「最低倍數收縮」：</b>上一版鴻海的估值風險算出 0 分，原因是它的現行倍數已低於依品質算出的谷底倍數，等於假設泡沫破裂時它的倍數不會動。2022 年連本益比最低、品質最高的 Apple、Microsoft、Alphabet 都收縮約 24%，所以現在規定谷底倍數不得高於現行倍數的 75%，全部公司一體適用。</li><li><b>修正 Micron 的重複計算：</b>上一條規則會讓獲利已被大砍的公司再被壓一次倍數。2022 年獲利腰斬的公司，年底倍數反而特別高，所以現在改成：獲利跌幅越大，倍數收縮的下限越小（獲利少一成，收縮下限是 20%；少五成以上就不再加壓）。</li><li><b>新增「市場看穿谷底獲利的程度」：</b>獲利腰斬的公司在 2022 年底的倍數遠高於 20 倍，模型對這類公司可能高估跌幅。但 Intel 與 Meta 是反例。用 2022 年底的實際市值回推這個參數：NVIDIA 與 AMD 需要 100% 以上才對得上，Intel 與 Meta 則是 0% 以下，四家各半，所以預設由 0% 改為中間的 50%。這是影響第二大的參數，改動後 NVIDIA 等獲利跌幅大的公司分數明顯下降；內建的「嚴重」情境仍維持 0%。</li><li><b>結果標籤改用實際營收核對：</b>8 家仍上市公司的營收跌幅已對過歷年資料（列尾有「✓核對」）。Qualcomm 營收實際減少約 35%，照規則改列第二級；Cisco 的跌幅由我原先寫的 15% 更正為 24%。</li><li><b>隱含市值變動不再出現正值：</b>2022 年 Intel 本益比不到 10 倍仍跌 48%，所以模型不再假設便宜的股票會在泡沫破裂時上漲，上限設為 0。</li><li><b>預設權重不動：</b>樣本內最佳權重只比目前高一點，改了等於對 20 個樣本過度配適。</li><li><b>還沒解決的：</b>其餘 12 家已下市或被併購的公司，營收與股價跌幅仍是約值；六構面分數仍是我在知道結果後評的。</li></ul>
+<div class="lbl" style="margin-top:18px">估值回測：倍數收縮能解釋多少跌幅</div><div class="tblwrap" id="histV"></div>
+<div class="hint" style="margin-top:8px">四家都有來源的預估本益比<a class="cref" href="#src88">[88]</a><a class="cref" href="#src87">[87]</a>。只看倍數從高點收縮到谷底，就能解釋 Cisco、Oracle、Microsoft 大部分的跌幅；Intel 差距較大，因為獲利預估也被大幅下修。右邊兩欄把今天的品質調整公式套到這四家 2000 年的分數上，與實際谷底倍數相差約 1 倍以內，但公式本來就是用這四個點配的，屬於樣本內結果。實際股價跌幅是約值。</div>
+<div class="lbl" style="margin-top:18px">循環校準：記憶體與設備的歷次循環</div><div class="tblwrap" id="histC"></div>
+<div class="hint" style="margin-top:8px">這四家的營收跌幅不再用「AI 曝險 × 循環係數」推算，直接採用歷次循環的實際跌幅，並隨資本支出鏈跌幅等比例縮放。減量利潤率 ＝ 稅前淨利減少額 ÷ 營收減少額。</div>
+<div class="hint" style="margin-top:6px"><b>限制：</b>這是事後評分，我已經知道結果，分數難免受後見之明影響，所以它只能說明「這套構面與歷史結果方向一致」，不是真正的樣本外驗證。各家的營收跌幅、股價跌幅與負債金額是依一般歷史資料整理的約值，這次沒有逐筆查證；樣本是我挑的 20 家，偏向知名案例。</div></div></div>
+
+<div class="sec" id="s-eco">與投資族譜互連 <small>每家公司的族譜 Dashboard，以及前 20 大彼此的交易關係</small></div>
+<div class="brief"><div class="rcard"><div class="hint" style="margin-bottom:10px">資料取自你的 investment-ecosystem-map（2026-12-04 擷取）。點公司代號會切換右側明細；點「開啟」會到該公司的族譜 Dashboard。<a href="https://maxtrader0207.github.io/investment-ecosystem-map/Ecosystem_Network_Map.html" target="_blank" rel="noopener">跨實體總網路圖 ↗</a></div>
+<div class="tblwrap"><div id="ecoT"></div></div><div class="hint" style="margin-top:10px" id="ecoN"></div>
+<div class="hint" style="margin-top:6px"><b>限制：</b>這是擷取當時的快照，族譜更新後這裡不會自動跟著變。「出現的本表公司」是用公司名稱比對節點名稱得出，可能漏掉用別名記載的關係。Micron、ASML、Cisco、Applied Materials、Lam Research 與三家軟體對照公司還沒有族譜。</div></div></div>
+
+<div class="sec" id="s-tw">台股供應鏈對照組 <small>六家台廠的基期、槓桿與客戶傳導</small></div>
+<div class="brief"><div class="rcard"><div class="tblwrap" id="twT"></div><div class="hint" style="margin-top:10px" id="twN"></div>
+<div class="hint" style="margin-top:6px"><b>怎麼讀：</b>「營收一年成長」是最近四季對前一年同期；「榜上客戶或夥伴」是該公司族譜裡出現的前 20 大公司，不代表完整客戶名單；「這些客戶的平均營收變動」取自目前情境的壓力測試。粗體標示成長逾 80%、淨負債超過營業利益兩倍、應收加存貨超過現金三倍，或短期借款超過現金七成。鴻海的風險有一大部分在營運資金與短期借款，估值風險分數不會反映這一塊。<b>限制：</b>族譜只記載有公開來源的關係，鴻海、廣達這類客戶眾多的代工廠會被低估；智邦的現金與負債是 6 月底數字，日月光的負債不含租賃。</div></div></div>
+
+<div class="sec" id="s-priv">未上市關鍵節點 <small>不在榜上、但出事會直接波及榜上公司的四個節點</small></div>
+<div class="brief"><div id="privT"></div><div class="rcard"><div class="hint" id="privN"></div>
+<div class="hint" style="margin-top:6px"><b>限制：</b>數字取自投資族譜的快照，OpenAI 的財務多為媒體引述的未經審計數字。這些節點沒有市值與完整財報，所以沒有評分，也沒有放進壓力測試；它們的影響目前只透過第二輪效應的「客戶集中」間接反映。xAI 已併入 SpaceX，Anthropic 已上市，所以不在這裡。</div></div></div>
+
+<div class="sec" id="s-val">估值檢視 <small>股價預支了多少成長，以及 AI 歸零後還剩多少</small></div>
+<div class="brief"><div class="rcard"><div class="lbl" style="margin-bottom:6px">反向推算：目前股價隱含的成長率</div><div class="presets" id="rvCtl" style="margin-bottom:10px"></div><div class="tblwrap" id="rdT"></div><div class="hint" style="margin-top:8px" id="rdN"></div>
+<div class="lbl" style="margin:20px 0 6px">分部加總：非 AI 業務撐得住多少市值</div><div class="tblwrap" id="sotpT"></div><div class="hint" style="margin-top:8px" id="sotpN"></div></div></div>
+
+<div class="sec" id="s-net">對手方曝險矩陣 <small>誰付錢給誰，以及一家付不出來時損失怎麼傳下去</small></div>
+<div class="brief"><div class="rcard"><div class="lbl" style="margin-bottom:6px">付款矩陣：每年的合約付款（十億美元）</div><div class="tblwrap" id="netM"></div><div class="hint" style="margin-top:8px" id="netMN"></div>
+<div class="lbl" style="margin:20px 0 6px">違約傳導模擬</div><div class="hint" style="margin-bottom:8px">算法：第一輪，付不出來的公司讓收款方少收對應的年金額。第二輪起，受害公司依「少收金額 ÷ 自己的營收 × 轉嫁強度」的比例，少付給自己的收款方，最多算三輪。持股方依同樣比例認列減損，連動的擔保依比例視為被動用。</div><div class="presets" id="netCtl" style="margin-bottom:10px"></div><div class="tblwrap" id="netT"></div><div class="hint" style="margin-top:8px" id="netN"></div></div></div>
+
+<div class="sec" id="s-cash">現金與承諾壓力測試 <small>現金撐不撐得過低谷、表外承諾有多大、折舊與循環營收</small></div>
+<div class="brief"><div class="rcard"><div class="lbl" style="margin-bottom:6px">現金跑道：壓力情境下 12 季的現金走勢</div><div class="hint" style="margin-bottom:8px">算法：每季現金 ＝ 上季現金 ＋ 營業現金流（扣掉壓力下減少的稅後營業利益）− 資本支出 − 股利與回購 − 到期借款 − 賣不掉仍須付的採購承諾 − 未起租租約的租金。起始流動性含未動用的授信額度。衝擊用 4 季走到谷底、維持設定的季數、再用 4 季回復。</div><div class="presets" id="cashCtl" style="margin-bottom:10px"></div><div class="tblwrap" id="cashT"></div><div class="hint" style="margin-top:8px" id="cashN"></div>
+<div class="lbl" style="margin:20px 0 6px">表外承諾：不在負債裡、但不能取消的支出</div><div class="tblwrap" id="comT"></div><div class="hint" style="margin-top:8px" id="comN"></div>
+<div class="lbl" style="margin:20px 0 6px">折舊與減值：營收停下來，折舊不會停</div><div class="tblwrap" id="depT"></div><div class="hint" style="margin-top:8px" id="depN"></div>
+<div class="lbl" style="margin:20px 0 6px">循環營收：客戶的錢來自供應商自己</div><div class="tblwrap" id="circT"></div><div class="hint" style="margin-top:8px" id="circN"></div></div></div>
+
+<div class="sec" id="s-capex">資本支出壓力 <small>自由現金流打平需要砍多少</small></div>
+<div class="brief"><div class="rcard"><div class="hint" style="margin-bottom:12px">壓力後營業現金流 ÷ 目前資本支出。長條是「要讓自由現金流不為負，資本支出至少得削減的比例」。</div><div id="capex"></div><div class="hint" style="margin-top:12px" id="antnote"></div></div></div>
+
+<div class="sec" id="s-table">完整資料表 <small>點欄位標題可排序</small></div>
+<div class="brief"><div class="rcard"><div class="toolbar"><div class="filters" id="filters"></div><input class="search" id="q" type="search" placeholder="搜尋代碼、公司或定位…" aria-label="搜尋"></div>
+<div class="tblwrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+<div class="hint" style="margin-top:10px">本益比取自同一資料源（12/03），部分公司含一次性損益而失真；Apple 該源未提供，另兩個來源顯示約 36–38 倍。SpaceX、Anthropic 上市未滿一年且 GAAP 淨損，無有效本益比。</div></div></div>
+
+<div class="sec" id="s-tier">四種生存型態</div>
+<div class="brief"><div class="tiers" id="tiers"></div></div>
+
+<div class="sec" id="s-what">什麼情況下結論會改變</div>
+<div class="brief"><div class="rcard"><ul style="margin:0;padding-left:20px;line-height:1.9">
+<li><b>如果破的是「估值」而不是「需求」：</b>企業付費的 AI 營收若持續成長，實驗室與晶片鏈的排名應上調，受傷的只是本益比。</li>
+<li><b>如果信用市場先於股市凍結：</b>Oracle、SpaceX、Amazon、Meta 這些已在大舉發債或增資的公司，壓力會比表中更大。</li>
+<li><b>交叉擔保與循環融資：</b>NVIDIA 揭露的採購承諾與對客戶擔保，一旦客戶違約，會把「晶片商淨現金很安全」的假設打折。</li>
+<li><b>政府因素：</b>Intel、台積電、SpaceX 具戰略資產性質，實際破產機率低於純財務推算；這是加分，但不是財報上看得到的東西。</li>
+<li><b>公司自救能力：</b>資本支出若屬可取消的設備訂單，一季內就能止血；若是長約租賃或 take-or-pay 算力合約，則不行。</li>
+</ul></div></div>
+
+<div class="sec" id="s-log">版本差異紀錄 <small>每一版改了什麼，以及對結論的影響</small></div>
+<div class="brief"><div class="rcard"><div class="tblwrap" id="logT"></div><div class="hint" style="margin-top:10px" id="logN"></div>
+<div class="hint" style="margin-top:6px"><b>限制：</b>v1 到 v5 的紀錄是事後依工作過程整理的，沒有保留當時每家公司的完整分數，所以只寫了主要變動。「對結論的影響」列的是該版當時的數字，之後的版本可能又改過。</div></div></div>
+
+<div class="sec" id="s-src">資料來源</div>
+<div class="brief"><div class="rcard"><ol class="src" id="src"></ol></div></div>
+
+<footer><b>方法與注意事項：</b>
+<ol style="margin:6px 0 8px;padding-left:1.6em;line-height:1.8">
+<li>納入標準：營收或估值與 AI 價值鏈有實質連結，且在美國交易所掛牌（含 ADR）。依此排除市值相近的 Palo Alto Networks（資安）、Texas Instruments（類比 IC）；Arista（約 $247B）排第 21 未列入。OpenAI 未上市，不在範圍內。</li>
+<li>軟體對照組（SAP、IBM、Palo Alto Networks、CrowdStrike）只作比較用，不計入關鍵指標、四種生存型態與「AI 前 20 大」的統計；其構面分數未像前 20 大逐項查證負債結構，屬較粗略的判斷。</li>
+<li>六構面分數與生存型態是依公開財報所做的分析判斷；壓力測試的 AI 曝險、循環係數、減量利潤率多為假設值。</li>
+<li>部分數字來自第三方彙整而非直接取自申報文件，使用前請回原始財報查核。</li>
+<li>利益揭露：本 Dashboard 由 Anthropic 開發的 AI 模型 Claude 製作，而 Anthropic 是名單中的公司之一，請自行斟酌該列評分的獨立性。</li>
+<li>本檔為假設情境下的邏輯推演與公開資料彙整，非投資建議，也不是對任何公司的財務預測。作者不是持牌財務顧問。</li>
+</ol></footer>
+<div id="dback"></div><div id="tip"></div>

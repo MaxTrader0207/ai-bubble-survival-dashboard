@@ -1,0 +1,44 @@
+name: update-and-build
+on:
+  schedule:
+    - cron: "37 22 * * 5"   # 每週六 06:37（台北時間）
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["data/**", "src/**", "build.py"]
+permissions:
+  contents: write
+concurrency:
+  group: update-and-build
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 更新市值（只在排程或手動執行時）
+        if: github.event_name != 'push'
+        run: |
+          pip install yfinance
+          python scripts/update_market.py
+      - name: 比對財務數字，寫入待確認清單（失敗不中斷）
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: python scripts/check_financials.py
+      - name: 建置
+        run: python build.py
+      - name: 檢查
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+          python tests/smoke_test.py
+      - name: 提交
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "chore: 自動更新與重建（${{ github.event_name }}）"
+          git push

@@ -1,0 +1,65 @@
+<style id="totop-css">
+#toTop{position:fixed;right:14px;top:0;z-index:95;width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;pointer-events:none;transform:translateY(var(--ty,70vh));transition:transform .22s ease-out,opacity .2s,border-color .15s}
+#toTop.show{opacity:.92;pointer-events:auto}
+#toTop:hover,#toTop:focus-visible{opacity:1;border-color:var(--acc,var(--nv,#76b900));outline:none}
+#toTop b{font-size:24px;line-height:1}
+@media (prefers-reduced-motion:reduce){#toTop{transition:opacity .2s}}
+@media print{#toTop{display:none}}
+</style>
+<button id="toTop" type="button" aria-label="回到頁首" title="回到頁首"><b>↑</b>頁首</button>
+<script id="totop-js">
+(function(){
+ const b=document.getElementById('toTop'),H=64,PAD=12;let y=null;
+ const clamp=v=>Math.max(PAD,Math.min(innerHeight-H-PAD,v));
+ const place=()=>b.style.setProperty('--ty',clamp(y==null?innerHeight-H-28:y)+'px');
+ const vis=()=>b.classList.toggle('show',scrollY>300);
+ addEventListener('mousemove',e=>{
+  if(e.clientX>innerWidth-110)return;   // 滑鼠靠近按鈕時停止移動，避免按鈕在指標下亂跑
+  y=e.clientY-H/2;place();
+ },{passive:true});
+ addEventListener('resize',place);addEventListener('scroll',vis,{passive:true});
+ b.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+ place();vis();
+})();
+</script>
+<script id="toc-js">
+(function(){
+ const nav=document.getElementById('toc');if(!nav)return;
+ const w=document.createElement('div');w.className='tocw';nav.parentNode.insertBefore(w,nav);
+ const mk=(t,l)=>{const b=document.createElement('button');b.type='button';b.className='tocb';b.textContent=t;b.setAttribute('aria-label',l);b.title=l;return b};
+ const L=mk('‹','導覽列往左'),R=mk('›','導覽列往右');w.append(L,nav,R);
+ const edge=()=>{const max=nav.scrollWidth-nav.clientWidth,x=nav.scrollLeft;L.disabled=x<=2;R.disabled=x>=max-2;nav.style.setProperty('--ml',x>2?'28px':'0px');nav.style.setProperty('--mr',x<max-2?'28px':'0px');const none=max<=2;L.style.display=R.style.display=none?'none':''};
+ L.onclick=()=>nav.scrollBy({left:-nav.clientWidth*.7});R.onclick=()=>nav.scrollBy({left:nav.clientWidth*.7});
+ nav.addEventListener('scroll',edge,{passive:true});addEventListener('resize',edge);
+ const links=[...nav.querySelectorAll('a')],secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));let cur=-1,tk=0;
+ const spy=()=>{tk=0;let k=0;for(let i=0;i<secs.length;i++){if(secs[i]&&secs[i].getBoundingClientRect().top<=90)k=i}
+  if(k===cur)return;cur=k;links.forEach((a,i)=>{a.classList.toggle('on',i===k);if(i===k)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+  const a=links[k];nav.scrollTo({left:a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2})};
+ addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(spy)},{passive:true});
+ edge();spy();setTimeout(edge,300);
+})();
+</script>
+<script id="pref-js">
+(function(){const R=document.documentElement,B=document.body,K='ecomap_prefs_v1',g=i=>document.getElementById(i);
+ let p={theme:'',bg:'',fs:1};
+ try{const s=localStorage.getItem(K);if(s)p={...p,...JSON.parse(s)};else if(localStorage.getItem('ecomap-theme')==='light')p.theme='light'}catch(e){}
+ function ap(){
+  [R,B].forEach(x=>{if(p.theme)x.dataset.theme=p.theme;else delete x.dataset.theme;if(p.bg)x.style.setProperty('--bg',p.bg);else x.style.removeProperty('--bg')});
+  R.style.setProperty('--fs',p.fs);
+  g('themeSel').value=p.theme;g('bgPick').value=p.bg||getComputedStyle(B).getPropertyValue('--bg').trim().slice(0,7)||'#0a0e13';g('fsVal').textContent=Math.round(p.fs*100)+'%';
+  try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}
+  if(window.onPrefs)requestAnimationFrame(window.onPrefs);
+ }
+ g('themeSel').onchange=e=>{p.theme=e.target.value;p.bg='';ap()};g('bgPick').oninput=e=>{p.bg=e.target.value;ap()};
+ g('fsDown').onclick=()=>{p.fs=Math.max(.8,Math.round((p.fs-.1)*10)/10);ap()};g('fsUp').onclick=()=>{p.fs=Math.min(1.6,Math.round((p.fs+.1)*10)/10);ap()};
+ g('prefReset').onclick=()=>{p={theme:'',bg:'',fs:1};ap()};
+ ap();
+})();
+</script>
+<script id="pref-toggle">
+(function(){const b=document.getElementById('prefBtn'),p=document.getElementById('prefPanel');if(!b||!p)return;
+ const set=o=>{p.classList.toggle('on',o);b.setAttribute('aria-expanded',o)};
+ b.addEventListener('click',e=>{e.stopPropagation();set(!p.classList.contains('on'))});p.addEventListener('click',e=>e.stopPropagation());
+ document.addEventListener('click',()=>set(false));document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
+})();
+</script>
