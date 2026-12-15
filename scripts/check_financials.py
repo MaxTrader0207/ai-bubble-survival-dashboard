@@ -6,6 +6,13 @@
 """
 import sys, json, datetime
 from jsonfmt import load, DATA
+
+def load_meta():
+    return json.loads((DATA / "meta.json").read_text(encoding="utf-8"))
+
+def _d(s):
+    y, m, d = [int(x) for x in s.replace("/", "-").split("-")[:3]]
+    return datetime.date(y, m, d)
 from update_market import YF
 TOL = 0.05  # 差距超過 5% 才列入
 ITEMS = {"r": ("營收（最近四季）", "ST"), "ocf": ("營業現金流（最近四季）", "CASH"), "cx": ("資本支出（最近四季）", "CASH"),
@@ -20,7 +27,8 @@ def _row(df, names):
 
 def fetch():
     import yfinance as yf
-    fx, out = {"USD": 1.0}, {}
+    # 財務數字用 meta.json 的固定匯率 fxFin 換算（和資料檔一致），不用即時匯率，否則匯率變動會被誤判成數字不符
+    fx, out = dict({"USD": 1.0}, **load_meta().get("fxFin", {})), {}
     for t, y in YF.items():
         if not y:
             continue
@@ -47,17 +55,28 @@ def compare(latest):
     comp, cash = load("companies"), load("cash")
     model = {"ST": comp["ST"], "CASH": cash["CASH"]}
     pend = []
+    # dismissed.json：人工查證後確認是定義不同、不需要改的項目，格式 [{"key": "CASH.IBM.cx", "why": "..."}]
+    done = {x["key"] for x in json.loads((DATA / "dismissed.json").read_text(encoding="utf-8"))}
     for t, rec in latest.items():
+        kind = "同期數字不同"
+        try:
+            gap = (_d(rec["asOf"]) - _d(model["CASH"][t]["as"])).days
+            if gap < -20:  # 來源的資料比模型舊，不比對
+                continue
+            if gap > 20:
+                kind = "來源已有新一季"
+        except Exception:
+            pass
         for k, (label, src) in ITEMS.items():
             if k not in rec or (t, k) in SKIP:
                 continue
             m = model[src].get(t, {}).get(k)
-            if not isinstance(m, (int, float)) or abs(m) < 0.05:
+            if src + "." + t + "." + k in done or not isinstance(m, (int, float)) or abs(m) < 0.05:
                 continue
             diff = rec[k] / m - 1
             if abs(diff) > TOL:
                 pend.append({"t": t, "item": label, "key": src + "." + t + "." + k, "model": round(m, 3), "latest": round(rec[k], 3),
-                             "diffPct": round(diff * 100, 1), "latestAsOf": rec.get("asOf", ""), "checked": datetime.date.today().isoformat(),
+                             "diffPct": round(diff * 100, 1), "kind": kind, "latestAsOf": rec.get("asOf", ""), "checked": datetime.date.today().isoformat(),
                              "src": "yfinance（未經人工查證）"})
     return sorted(pend, key=lambda p: -abs(p["diffPct"]))
 
