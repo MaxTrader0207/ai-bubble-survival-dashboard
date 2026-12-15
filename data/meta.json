@@ -1,10 +1,10 @@
 {
  "version": "v38",
  "buildDate": "2026-12-15",
- "mktDate": "2026-12-03",
- "mktAuto": false,
+ "mktDate": "2026-12-15",
+ "mktAuto": true,
  "fx": {
-  "TWD": 33,
+  "TWD": 33.11,
   "EUR": 0.8696
  },
  "note": "mktDate 是市值基準日；mktAuto 為 true 代表由 scripts/update_market.py 自動更新。fx 是 1 美元可換的當地貨幣，只用於自動更新市值的換算。"
