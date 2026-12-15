@@ -1,10 +1,1 @@
-[
- {"t": "2345", "item": "營業現金流（最近四季）", "key": "CASH.2345.ocf", "model": 0.397, "latest": -0.278, "diffPct": -170.0, "kind": "來源已有新一季", "latestAsOf": "2026-09-30", "checked": "2026-12-15", "src": "yfinance（未經人工查證）"},
- {"t": "IBM", "item": "資本支出（最近四季）", "key": "CASH.IBM.cx", "model": 1.175, "latest": 1.813, "diffPct": 54.3, "kind": "同期數字不同", "latestAsOf": "2026-09-30", "checked": "2026-12-15", "src": "yfinance（未經人工查證）"},
- {"t": "3711", "item": "資本支出（最近四季）", "key": "CASH.3711.cx", "model": 6.397, "latest": 8.863, "diffPct": 38.5, "kind": "來源已有新一季", "latestAsOf": "2026-09-30", "checked": "2026-12-15", "src": "yfinance（未經人工查證）"},
- {"t": "3711", "item": "營業現金流（最近四季）", "key": "CASH.3711.ocf", "model": 5.116, "latest": 6.179, "diffPct": 20.8, "kind": "來源已有新一季", "latestAsOf": "2026-09-30", "checked": "2026-12-15", "src": "yfinance（未經人工查證）"},
- {"t": "2345", "item": "現金與短期投資", "key": "CASH.2345.l", "model": 1.315, "latest": 1.112, "diffPct": -15.4, "kind": "來源已有新一季", "latestAsOf": "2026-09-30", "checked": "2026-12-15", "src": "yfinance（未經人工查證）"},
- {"t": "2345", "item": "資本支出（最近四季）", "key": "CASH.2345.cx", "model": 0.212, "latest": 0.242, "diffPct": 14.2, "kind": "來源已有新一季", "latestAsOf": "2026-09-30", "checked": "2026-12-15", "src": "yfinance（未經人工查證）"},
- {"t": "AMZN", "item": "資本支出（最近四季）", "key": "CASH.AMZN.cx", "model": 215.192, "latest": 196.079, "diffPct": -8.9, "kind": "同期數字不同", "latestAsOf": "2026-09-30", "checked": "2026-12-15", "src": "yfinance（未經人工查證）"},
- {"t": "AMZN", "item": "營業現金流（最近四季）", "key": "CASH.AMZN.ocf", "model": 168.3, "latest": 158.438, "diffPct": -5.9, "kind": "同期數字不同", "latestAsOf": "2026-09-30", "checked": "2026-12-15", "src": "yfinance（未經人工查證）"}
-]
+[]

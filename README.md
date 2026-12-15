@@ -11,7 +11,7 @@
 data/      資料（JSON）。要改數字只改這裡
 src/       版型與計算邏輯（HTML、CSS、JavaScript）。不含資料
 build.py   把 data/ 注入 src/，產生 docs/index.html 與 docs/m/index.html
-scripts/   update_market.py 每週更新市值；check_financials.py 每週比對財務數字
+scripts/   update_market.py 每週更新市值；check_financials.py 每週比對財務數字；snapshot.py 記錄每週變動並擋下異常跳動
 tests/     smoke_test.py 建置後檢查
 docs/      GitHub Pages 顯示的成品（自動產生，不要手改）
 .github/workflows/update.yml   排程與自動重建
@@ -30,6 +30,7 @@ docs/      GitHub Pages 顯示的成品（自動產生，不要手改）
 | `sources.json` | 來源清單。程式用 `cite(n)` 以順序引用，**只能加在最後，不能插入或刪除** | 人工 |
 | `changelog.json` | 版本紀錄 | 人工 |
 | `meta.json` | 版本、製作日、市值基準日 | 市值基準日自動 |
+| `weekly.json` | 每次更新後的市值、估值風險、韌性總分、穩定度標籤（預設情境），最多留 60 筆 | 自動 |
 | `pending.json` | 每週比對出來、待人工確認的財務數字差異 | 自動 |
 | `dismissed.json` | 查證後確認不需要改的項目（例如定義不同），格式 `[{"key":"CASH.IBM.cx","why":"…"}]`，之後不再列入待確認 | 人工 |
 
@@ -37,9 +38,23 @@ docs/      GitHub Pages 顯示的成品（自動產生，不要手改）
 
 ## 自動流程
 
-- **每週六 06:37（台北時間）**：更新市值 → 比對財務數字 → 建置 → 檢查 → 提交。
+- **每週六 06:37（台北時間）**：更新市值 → 比對財務數字 → 建置 → 記錄變動並檢查異常跳動 → 檢查 → 提交。
 - **改了 `data/`、`src/` 或 `build.py` 並推到 main**：自動建置、檢查、提交（不更新市值）。
 - 也可以在 Actions 頁面按 Run workflow 手動執行。
+
+## 每週變動紀錄與異常跳動防呆
+
+每次建置後，`scripts/snapshot.py` 會用 Playwright 打開頁面，讀出每家公司在預設情境下的分數，和 `data/weekly.json` 的上一筆比較，頁面的「每週變動紀錄」區塊就是顯示這份資料。
+
+超過 `data/meta.json` 裡 `guard` 的門檻時，排程會停下來、不提交，線上頁面維持原狀：
+
+| 門檻 | 預設 | 意思 |
+|---|---|---|
+| `mcPct` | 35 | 單一公司市值一週變動超過 ±35% |
+| `vr` | 2.0 | 單一公司估值風險一週變動超過 ±2.0 分 |
+| `avg` | 0.8 | 前 20 大平均估值風險一週變動超過 ±0.8 分 |
+
+間隔超過一週時，門檻依時間的平方根放寬。被擋下時看 Actions 紀錄列出的項目，查證數字正確後，手動執行並勾選 `force`。自己改 `data/` 推上去時只記錄與提示，不會被擋。
 
 ## 待人工確認（pending.json）
 

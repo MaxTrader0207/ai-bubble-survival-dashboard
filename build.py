@@ -6,7 +6,7 @@ import json, re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent
 S, D, OUT = ROOT / "src", ROOT / "data", ROOT / "docs"
 R = lambda f: (S / f).read_text(encoding="utf-8")
-GROUPS = ["companies", "cash", "network", "history", "scenarios", "signals", "sources", "changelog"]
+GROUPS = ["companies", "cash", "network", "history", "scenarios", "signals", "sources", "changelog", "weekly"]
 
 def load_data():
     data = {}

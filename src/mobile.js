@@ -4,7 +4,7 @@
  const TABS=[["ov","總覽",'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',["s-top","s-warn","s-kpi","s-tier","s-what"]],
   ["rk","排名",'<path d="M4 20v-6h5v6M9.5 20V8h5v12M15 20v-9h5v9M3 20h18"/>',["s-rank","s-table","s-pos","s-weight"]],
   ["st","壓力",'<path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/>',["s-stress","s-cash","s-val","s-dual","s-param","s-sens","s-group","s-capex","s-scn"]],
-  ["vf","驗證",'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',["s-hist","s-logic","s-log","s-src"]],
+  ["vf","驗證",'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',["s-week","s-hist","s-logic","s-log","s-src"]],
   ["ec","生態",'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="11" cy="18" r="2.5"/><path d="m8.4 6.6 7.2 1M7 8.3l3 7.4M16.6 10l-4.2 6"/>',["s-net","s-eco","s-priv","s-tw"]]];
  /* 標題列 */
  const hd=document.querySelector("header"),h1=hd.querySelector("h1");
@@ -42,7 +42,7 @@
  document.querySelectorAll(".brief .hint:not([id])").forEach(h=>{if(h.textContent.length<110||h.querySelector("input,button,select")||h.closest("details"))return;const d=mk("details","mh","<summary>說明與算法 ▾</summary>");h.parentNode.insertBefore(d,h);d.appendChild(h)});
  /* 精簡卡片 */
  const KEY={stbl:["營收變動","營業利益變動","隱含市值變動","估值風險"],tbl:["韌性總分","估值風險","結論穩定度","生存型態"],grp:["平均韌性總分","平均估值風險","市值加權隱含市值變動","家數"],
-  robT:["結論穩定度","目前","300 組參數"],twT:["AI 曝險","自身營收變動","隱含市值變動","現行倍數"],sensT:["範圍","平均影響"],logT:["類別","這版改了什麼","對結論的影響"],vrMx:["換參數後","取決於參數"],rdT:["現行倍數","股價隱含的十年獲利年成長率","十年後獲利須為現在的幾倍"],sotpT:["AI 曝險","非 AI 加淨現金占市值","AI 業務的隱含倍數","壓力測試的隱含市值變動"],netT:["連鎖後：每年少收","占最近四季營收","持股減損","擔保與融資承諾"],cashT:["起始流動性","壓力下最低現金","現金走勢","現金用完的時點"],comT:["合計","相當於幾倍流動性","相當於幾年營業現金流","占市值"],depT:["資本支出 ÷ 折舊","占營業利益","營業利益：目前","已鎖定的折舊增加"],circT:["循環客戶的年營收","占最近四季營收","說明"],scnT:["與預設不同的設定","前 20 大平均估值風險","市值加權隱含市值變動"]};
+  robT:["結論穩定度","目前","300 組參數"],twT:["AI 曝險","自身營收變動","隱含市值變動","現行倍數"],sensT:["範圍","平均影響"],logT:["類別","這版改了什麼","對結論的影響"],wkT:["市值變動","估值風險","估值風險變動","結論穩定度"],wkH:["類型","前 20 大平均估值風險","和上一筆相比","穩定度標籤變動"],vrMx:["換參數後","取決於參數"],rdT:["現行倍數","股價隱含的十年獲利年成長率","十年後獲利須為現在的幾倍"],sotpT:["AI 曝險","非 AI 加淨現金占市值","AI 業務的隱含倍數","壓力測試的隱含市值變動"],netT:["連鎖後：每年少收","占最近四季營收","持股減損","擔保與融資承諾"],cashT:["起始流動性","壓力下最低現金","現金走勢","現金用完的時點"],comT:["合計","相當於幾倍流動性","相當於幾年營業現金流","占市值"],depT:["資本支出 ÷ 折舊","占營業利益","營業利益：目前","已鎖定的折舊增加"],circT:["循環客戶的年營收","占最近四季營收","說明"],scnT:["與預設不同的設定","前 20 大平均估值風險","市值加權隱含市值變動"]};
  const WIDE=/與預設不同|營業利益：目前|300 組參數|這版改了什麼|對結論的影響|換參數後|取決於參數|成員|說明|依據|備註/;
  function cards(){document.querySelectorAll("table").forEach(t=>{const box=t.closest("[id]"),id=t.id||(box&&box.id)||"",keys=KEY[id];
   t.querySelectorAll("tbody tr").forEach(r=>{if(r.dataset.mc||r.children.length<3)return;r.dataset.mc=1;r.classList.add("mc");const tds=[...r.children].slice(1);let n=0,kc=0;

@@ -210,6 +210,18 @@ function drawSens(){const R=sensRows(),Q=robust(),nm=r=>r.d.name.replace(/（.*�
   document.querySelectorAll("#robT tbody tr").forEach(tr=>tr.onclick=()=>{sel=tr.dataset.t;render()})}
 // 版本差異紀錄：[版本, 類別, 這版改了什麼, 對結論的影響]
 const LOG=DATA.LOG;
+const WEEKLY=DATA.WEEKLY||[];
+function drawWeek(){if(!$("#wkT"))return;const W=WEEKLY,n=W.length,sg=(v,d)=>(v>0?"+":v<0?"−":"±")+Math.abs(v).toFixed(d),mcf=v=>v>=1?"$"+v.toFixed(2)+"T":"$"+(v*1000).toFixed(0)+"B";
+  const lc=(a,b)=>Object.keys(b.co).filter(t=>a.co[t]&&a.co[t][3]!==b.co[t][3]).length;
+  window.wkHist=W.map((e,i)=>[e.d,e.kind,e.avg,e.mcSum,i?+(e.avg-W[i-1].avg).toFixed(2):"",i?lc(W[i-1],e):"",e.note||""]);window.wkRows=[];
+  $("#wkH").innerHTML=n?`<table style="min-width:0"><thead><tr><th>日期</th><th>類型</th><th class="num">前 20 大平均估值風險</th><th class="num">和上一筆相比</th><th class="num">前 20 大市值合計</th><th class="num">穩定度標籤變動</th><th>備註</th></tr></thead><tbody>${[...W].reverse().map((e,j)=>{const i=n-1-j,p=i?W[i-1]:null;return `<tr style="cursor:default"><td><b>${e.d}</b></td><td class="imp">${e.kind}</td><td class="num">${e.avg.toFixed(2)}</td><td class="num">${p?sg(e.avg-p.avg,2):"—"}</td><td class="num">$${e.mcSum.toFixed(1)}T</td><td class="num">${p?lc(p,e)+" 家":"—"}</td><td class="imp">${e.note||""}</td></tr>`}).join("")}</tbody></table>`:"";
+  if(n<2){$("#wkN").innerHTML=n?"目前只有一筆紀錄，下次更新後才有比較。":"還沒有紀錄。";$("#wkT").innerHTML="";return}
+  const b=W[n-1],a=W[n-2],L=CO.filter(c=>a.co[c.t]&&b.co[c.t]).map(c=>{const x=a.co[c.t],y=b.co[c.t];return{c,x,y,dm:(y[0]/x[0]-1)*100,dv:y[1]-x[1]}}).sort((p,q)=>Math.abs(q.dv)-Math.abs(p.dv)||Math.abs(q.dm)-Math.abs(p.dm));
+  window.wkRows=L.map(r=>[r.c.t,r.c.n,gname(r.c),r.x[0],r.y[0],+r.dm.toFixed(1),r.x[1],r.y[1],+r.dv.toFixed(2),r.x[2],r.y[2],r.x[3],r.y[3]]);
+  const core=L.filter(r=>!r.c.grp),up=core.filter(r=>r.dv>=.3),dn=core.filter(r=>r.dv<=-.3),lab=core.filter(r=>r.x[3]!==r.y[3]);
+  $("#wkN").innerHTML=`<b>${b.d}（${b.kind}）</b>和 ${a.d}（${a.kind}）相比：前 20 大平均估值風險由 <b>${a.avg.toFixed(2)}</b> 變為 <b>${b.avg.toFixed(2)}</b>（${sg(b.avg-a.avg,2)}），市值合計由 $${a.mcSum.toFixed(1)}T 變為 $${b.mcSum.toFixed(1)}T（${sg((b.mcSum/a.mcSum-1)*100,1)}%）。估值風險上升 0.3 分以上的有 ${up.length} 家${up.length?"（"+up.slice(0,6).map(r=>r.c.t).join("、")+"）":""}，下降 0.3 分以上的有 ${dn.length} 家${dn.length?"（"+dn.slice(0,6).map(r=>r.c.t).join("、")+"）":""}；結論穩定度標籤改變的有 ${lab.length} 家${lab.length?"（"+lab.map(r=>r.c.t+"："+r.x[3]+"→"+r.y[3]).join("、")+"）":""}。${b.note?"<br><b>注意：</b>"+b.note+"。":""}`;
+  const S=L.filter(r=>A().includes(r.c));
+  $("#wkT").innerHTML=`<table style="min-width:0"><thead><tr><th>公司</th><th class="num">市值</th><th class="num">市值變動</th><th class="num">估值風險</th><th class="num">估值風險變動</th><th class="num">韌性總分</th><th>結論穩定度</th></tr></thead><tbody>${S.map(r=>`<tr style="cursor:default"><td><b>${r.c.t}</b> <span class="imp">${r.c.n}</span>${ctag(r.c)}</td><td class="num">${mcf(r.x[0])} → ${mcf(r.y[0])}</td><td class="num">${Math.abs(r.dm)<.05?"—":sg(r.dm,1)+"%"}</td><td class="num">${r.x[1].toFixed(1)} → <b>${r.y[1].toFixed(1)}</b></td><td class="num">${Math.abs(r.dv)<.05?"—":(Math.abs(r.dv)>=.3?"<b>"+sg(r.dv,1)+"</b>":sg(r.dv,1))}</td><td class="num">${r.x[2].toFixed(1)} → ${r.y[2].toFixed(1)}</td><td class="imp">${r.x[3]===r.y[3]?r.y[3]:"<b>"+r.x[3]+" → "+r.y[3]+"</b>"}</td></tr>`).join("")}</tbody></table>`}
 function drawLog(){window.logRows=LOG;const big=LOG.filter(l=>/由 [\d.]+ (升|降)到|改列|更正|異常/.test(l[3])).length;
   $("#logT").innerHTML=`<table style="min-width:0"><thead><tr><th>版本</th><th>類別</th><th>這版改了什麼</th><th>對結論的影響</th></tr></thead><tbody>${LOG.map((l,i)=>`<tr style="cursor:default"><td><b>${l[0]}</b>${i===0?' <span class="est rng">目前</span>':""}</td><td class="imp">${l[1]}</td><td>${l[2]}</td><td class="imp">${l[3]}</td></tr>`).join("")}</tbody></table>`;
   $("#logN").innerHTML=`共 ${LOG.length} 版，其中 ${big} 版改變了個別公司的分數或分類。類別「模型」與「參數」的版本會改變算法，「資料」的版本只換數字來源，「驗證」的版本主要是檢驗而不是修改。分數變動最大的三次是 v14（加入成本僵固度）、v20（最低倍數收縮）與 v22（看穿谷底獲利改為 50%），三次都來自參數設定，不是來自新資料。`}
@@ -558,4 +570,4 @@ function drawGroup(){
   $("#tiers").append(el("div",`<div class="card">${chip(t)}<div class="names">${m.map(c=>c.t).join("、")}</div><ul><li>${TIERS[t].desc}</li><li>共 ${m.length} 家，合計市值 $${m.reduce((a,c)=>a+c.mc,0).toFixed(1)}T</li></ul></div>`).firstChild);
 });
 SRC.forEach((s,i)=>$("#src").append(el("li",`<span id="src${i+1}"></span>${s[0]}<br><a href="${s[1]}" target="_blank" rel="noopener">${s[1]}</a>`)));
-drawEco();drawPriv();drawLog();initCash();initNet();initMac();const _had=initScn();render();if(_had)setTimeout(()=>{const r=$("#s-rank");if(r)r.scrollIntoView();openDetail()},200);
+drawEco();drawPriv();drawLog();drawWeek();initCash();initNet();initMac();const _had=initScn();render();if(_had)setTimeout(()=>{const r=$("#s-rank");if(r)r.scrollIntoView();openDetail()},200);
