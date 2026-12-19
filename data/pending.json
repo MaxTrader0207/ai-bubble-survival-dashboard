@@ -1,3 +1,10 @@
 [
- {"t": "ASML", "item": "資本支出（最近四季）", "key": "CASH.ASML.cx", "model": 1.8, "latest": 1.985, "diffPct": 10.3, "kind": "同期數字不同", "latestAsOf": "2026-09-30", "checked": "2026-12-15", "src": "yfinance（未經人工查證）"}
+ {"t": "NVDA", "item": "資本支出（最近四季）", "key": "CASH.NVDA.cx", "model": 10.14, "latest": 7.354, "diffPct": -27.5, "kind": "同期數字不同", "latestAsOf": "2026-10-31", "checked": "2026-12-19", "src": "yfinance（未經人工查證）"},
+ {"t": "AVGO", "item": "營收（最近四季）", "key": "ST.AVGO.r", "model": 89.1, "latest": 106.531, "diffPct": 19.6, "kind": "來源已有新一季", "latestAsOf": "2026-10-31", "checked": "2026-12-19", "src": "yfinance（未經人工查證）"},
+ {"t": "NVDA", "item": "營業現金流（最近四季）", "key": "CASH.NVDA.ocf", "model": 158.863, "latest": 134.36, "diffPct": -15.4, "kind": "同期數字不同", "latestAsOf": "2026-10-31", "checked": "2026-12-19", "src": "yfinance（未經人工查證）"},
+ {"t": "CRWD", "item": "營業現金流（最近四季）", "key": "CASH.CRWD.ocf", "model": 2.284, "latest": 2.017, "diffPct": -11.7, "kind": "同期數字不同", "latestAsOf": "2026-10-31", "checked": "2026-12-19", "src": "yfinance（未經人工查證）"},
+ {"t": "ASML", "item": "資本支出（最近四季）", "key": "CASH.ASML.cx", "model": 1.8, "latest": 1.985, "diffPct": 10.3, "kind": "同期數字不同", "latestAsOf": "2026-09-30", "checked": "2026-12-19", "src": "yfinance（未經人工查證）"},
+ {"t": "ORCL", "item": "營收（最近四季）", "key": "ST.ORCL.r", "model": 71.8, "latest": 77.808, "diffPct": 8.4, "kind": "來源已有新一季", "latestAsOf": "2026-11-30", "checked": "2026-12-19", "src": "yfinance（未經人工查證）"},
+ {"t": "CRWD", "item": "現金與短期投資", "key": "CASH.CRWD.l", "model": 5.367, "latest": 5.014, "diffPct": -6.6, "kind": "同期數字不同", "latestAsOf": "2026-10-31", "checked": "2026-12-19", "src": "yfinance（未經人工查證）"},
+ {"t": "AMAT", "item": "營業現金流（最近四季）", "key": "CASH.AMAT.ocf", "model": 8.868, "latest": 8.396, "diffPct": -5.3, "kind": "同期數字不同", "latestAsOf": "2026-10-31", "checked": "2026-12-19", "src": "yfinance（未經人工查證）"}
 ]
